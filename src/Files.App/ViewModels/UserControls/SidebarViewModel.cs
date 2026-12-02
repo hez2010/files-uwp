@@ -1376,8 +1376,7 @@ namespace Files.App.ViewModels.UserControls
 						// Some applications such as Edge can't raise the drop event by the Move flag (#14008), so we set the Copy flag as well.
 						operationType = DataPackageOperation.Move | DataPackageOperation.Copy;
 					}
-					else if (storageItems.Any(x => x.Item is ZipStorageFile || x.Item is ZipStorageFolder)
-						|| ZipStorageFolder.IsZipPath(locationItem.Path))
+					else if (storageItems.ContainsArchiveEntries() || ZipStorageFolder.IsZipPath(locationItem.Path))
 					{
 						captionText = string.Format(Strings.CopyToFolderCaptionText.GetLocalizedResource(), locationItem.Text);
 						operationType = DataPackageOperation.Copy;

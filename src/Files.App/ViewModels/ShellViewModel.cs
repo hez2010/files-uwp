@@ -14,6 +14,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
@@ -305,6 +306,9 @@ namespace Files.App.ViewModels
 				getFileOrFolderSemaphore.Release();
 			}
 		}
+
+		internal void SetFileDragData(DataPackage data, IReadOnlyList<ListedItem> items)
+			=> FileDragData.Set(data, items, workingRoot, currentStorageFolder);
 
 		public async Task<FilesystemResult<StorageFolderWithPath>> GetFolderWithPathFromPathAsync(string value, CancellationToken cancellationToken = default)
 		{

@@ -13,9 +13,7 @@ using Windows.Win32.Storage.FileSystem;
 namespace Files.App.Utils.Storage
 {
 	/// <summary>
-	/// Implements IStorageItem, allowing us to get an instance of IStorageItem for a ListedItem
-	/// representing a standard filesystem item. As such, VirtualStorageItem does not support hidden,
-	/// shortcut, or link items.
+	/// Supplies a filesystem path and basic item metadata to a WinRT data package.
 	/// </summary>
 	public sealed partial class VirtualStorageItem : IStorageItem
 	{
@@ -31,12 +29,12 @@ namespace Files.App.Utils.Storage
 
 		private VirtualStorageItem() { }
 
-		public static VirtualStorageItem FromListedItem(ListedItem item)
+		public static VirtualStorageItem FromListedItem(ListedItem item, string fileSystemPath)
 		{
 			return new VirtualStorageItem()
 			{
 				Name = item.ItemNameRaw!,
-				Path = item.ItemPath!,
+				Path = fileSystemPath,
 				DateCreated = item.ItemDateCreatedReal,
 				Attributes = item.IsArchive || item.PrimaryItemAttribute == StorageItemTypes.File ? Windows.Storage.FileAttributes.Normal : Windows.Storage.FileAttributes.Directory
 			};

@@ -5,6 +5,7 @@ namespace Files.App.Utils.Serialization
 {
 	[JsonSerializable(typeof(PaneNavigationArguments))]
 	[JsonSerializable(typeof(TaggedFile[]))]
+	[JsonSerializable(typeof(FileDragItem[]))]
 	[JsonSerializable(typeof(List<TaggedFile>))]
 	[JsonSerializable(typeof(LayoutPreferencesDatabaseItem[]))]
 	[JsonSerializable(typeof(List<LayoutPreferencesDatabaseItem>))]

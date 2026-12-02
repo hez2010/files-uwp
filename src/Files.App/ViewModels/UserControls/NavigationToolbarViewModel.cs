@@ -555,11 +555,7 @@ namespace Files.App.ViewModels.UserControls
 				e.AcceptedOperation = DataPackageOperation.None;
 			}
 
-			// Copy be default when dragging from zip
-			else if (storageItems.Any(x =>
-					x.Item is ZipStorageFile ||
-					x.Item is ZipStorageFolder) ||
-					ZipStorageFolder.IsZipPath(pathBoxItem.Path))
+			else if (storageItems.ContainsArchiveEntries() || ZipStorageFolder.IsZipPath(pathBoxItem.Path))
 			{
 				e.DragUIOverride.Caption = string.Format(Strings.CopyToFolderCaptionText.GetLocalizedResource(), pathBoxItem.Title);
 				e.AcceptedOperation = DataPackageOperation.Copy;

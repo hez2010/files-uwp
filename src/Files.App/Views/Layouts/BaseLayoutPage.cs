@@ -13,7 +13,6 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-using System.IO;
 using System.Runtime.CompilerServices;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.ApplicationModel.DataTransfer.DragDrop;
@@ -1067,47 +1066,19 @@ namespace Files.App.Views.Layouts
 		{
 			try
 			{
-				if (FolderSettings is not { } folderSettings ||
-					InstanceViewModel is not { } instanceViewModel)
+				var itemList = e.Items.OfType<ListedItem>().ToList();
+				if (itemList.Count == 0 || FolderSettings is not { } folderSettings ||
+					ParentShellPageInstance?.ShellViewModel is not { } shellViewModel)
 				{
 					e.Cancel = true;
 					return;
 				}
 
-				var itemList = e.Items.OfType<ListedItem>().ToList();
-				var firstItem = itemList.FirstOrDefault();
+				var firstItem = itemList[0];
 				var sortedItems = SortingHelper.OrderFileList(itemList, folderSettings.DirectorySortOption, folderSettings.DirectorySortDirection, folderSettings.SortDirectoriesAlongsideFiles, folderSettings.SortFilesFirst, folderSettings.DirectorySortPropertyId).ToList();
 				var orderedItems = sortedItems.SkipWhile(x => x != firstItem).Concat(sortedItems.TakeWhile(x => x != firstItem)).ToList();
 
-				var shellItemList = SafetyExtensions.IgnoreExceptions(() => orderedItems.Select(item => new ShellItem(item.IsRecycleBinItem
-					? ShellPath.GetRecycleBinParsingName(item.GetRequiredPath())
-					: item.GetRequiredPath())).ToArray());
-				try
-				{
-					if (shellItemList?[0].FileSystemPath is not null && !instanceViewModel.IsPageTypeSearchResults)
-					{
-						var dataObject = ShellDataObject.Create(shellItemList);
-						if (ShellDataObject.GetShellIdListArray(dataObject) is byte[] data)
-						{
-							var stream = new MemoryStream(data).AsRandomAccessStream();
-							e.Data.SetData(ShellDataObject.ShellIdListArrayFormat, stream);
-						}
-					}
-					else
-					{
-						// Only support IStorageItem capable paths
-						var storageItemList = orderedItems.Where(x => !(x.IsHiddenItem && x.IsLinkItem && x.IsRecycleBinItem && x.IsShortcut)).Select(x => VirtualStorageItem.FromListedItem(x)).ToArray();
-						e.Data.SetStorageItems(storageItemList, false);
-					}
-				}
-				finally
-				{
-					if (shellItemList is not null)
-					{
-						foreach (ShellItem item in shellItemList)
-							item.Dispose();
-					}
-				}
+				shellViewModel.SetFileDragData(e.Data, orderedItems);
 
 				// Set can window to front (#13255)
 				MainWindow.Instance.SetCanWindowToFront(false);
@@ -1192,8 +1163,7 @@ namespace Files.App.Views.Layouts
 							// Some applications such as Edge can't raise the drop event by the Move flag (#14008), so we set the Copy flag as well.
 							e.AcceptedOperation = DataPackageOperation.Move | DataPackageOperation.Copy;
 						}
-						else if (draggedItems.Any(x => x.Item is ZipStorageFile || x.Item is ZipStorageFolder)
-							|| ZipStorageFolder.IsZipPath(item.ItemPath!))
+						else if (draggedItems.ContainsArchiveEntries() || ZipStorageFolder.IsZipPath(item.ItemPath!))
 						{
 							e.DragUIOverride.Caption = string.Format(Strings.CopyToFolderCaptionText.GetLocalizedResource(), item.Name);
 							e.AcceptedOperation = DataPackageOperation.Copy;

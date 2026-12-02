@@ -71,6 +71,9 @@ namespace Files.App.Utils.Storage
 		public static bool AreItemsInSameDrive(this IEnumerable<IStorageItemWithPath> storageItems, string? destinationPath)
 			=> storageItems.Select(x => x.Path).AreItemsInSameDrive(destinationPath);
 
+		internal static bool ContainsArchiveEntries(this IEnumerable<IStorageItemWithPath> items)
+			=> items.Any(item => item.Item is ZipStorageFile or ZipStorageFolder || (item.Item is null && ZipStorageFolder.IsZipPath(item.Path, includeRoot: false)));
+
 		public static bool AreItemsAlreadyInFolder(this IEnumerable<string> itemsPath, string destinationPath)
 		{
 			try

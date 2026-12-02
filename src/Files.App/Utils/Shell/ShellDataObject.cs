@@ -18,7 +18,7 @@ namespace Files.App.Utils.Shell
 	/// </summary>
 	public static unsafe class ShellDataObject
 	{
-		private const ushort CfHDrop = 15;
+		internal const ushort CfHDrop = 15;
 		private const int ClipboardRetryCount = 10;
 		private const int ClipboardRetryDelay = 100;
 		internal const string ShellIdListArrayFormat = "Shell IDList Array";

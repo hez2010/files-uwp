@@ -786,6 +786,9 @@ namespace Files.App.Utils.Storage
 
 		public static async Task<IEnumerable<IStorageItemWithPath>> GetDraggedStorageItems(DataPackageView packageView)
 		{
+			if (packageView.Contains(FileDragData.SourceItemsFormat) && await FileDragData.ReadSourceItemsAsync(packageView) is { } originals)
+				return originals;
+
 			var itemsList = new List<IStorageItemWithPath>();
 			var hasVirtualItems = false;
 

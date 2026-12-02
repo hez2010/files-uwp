@@ -4,7 +4,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.ApplicationModel.DataTransfer;
-using Windows.Storage;
 
 namespace Files.App.UserControls.Widgets
 {
@@ -33,30 +32,22 @@ namespace Files.App.UserControls.Widgets
 			ViewModel.BuildItemContextMenu(e.OriginalSource, e);
 		}
 
-		private async void RecentFilesListView_DragItemsStarting(object sender, DragItemsStartingEventArgs e)
+		private void RecentFilesListView_DragItemsStarting(object sender, DragItemsStartingEventArgs e)
 		{
-			var item = e.Items.OfType<RecentItem>().First();
-			var storageItems = new List<IStorageItem>();
+			if (e.Items.FirstOrDefault() is not RecentItem { Path: { Length: > 0 } path })
+			{
+				e.Cancel = true;
+				return;
+			}
 
 			try
 			{
-				var file = await StorageFile.GetFileFromPathAsync(item.Path);
-				if (file != null)
-					storageItems.Add(file);
+				e.Data.RequestedOperation = DataPackageOperation.Move | DataPackageOperation.Copy | DataPackageOperation.Link;
+				FileDragData.SetFile(e.Data, path);
 			}
-			catch
+			catch (Exception)
 			{
 				e.Cancel = true;
-			}
-
-			if (storageItems.Count > 0)
-			{
-				// Create a new data package and set the storage items
-				DataPackage dataPackage = new DataPackage();
-				dataPackage.SetStorageItems(storageItems);
-				e.Data.SetDataProvider(StandardDataFormats.StorageItems, request => request.SetData(storageItems));
-
-				e.Data.RequestedOperation = DataPackageOperation.Move | DataPackageOperation.Copy | DataPackageOperation.Link;
 			}
 		}
 	}

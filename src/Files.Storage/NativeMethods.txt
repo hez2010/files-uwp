@@ -299,6 +299,9 @@ IExecuteCommand
 IObjectWithSelection
 SHCreateShellItemArrayFromShellItem
 IDataObject
+IDataObjectAsyncCapability
+IAgileObject
+DV_E_TYMED
 IShellExtInit
 IContextMenu2
 _EXPCMDSTATE
